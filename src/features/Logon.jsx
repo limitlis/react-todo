@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useAuth } from '@/contexts/AuthContext.jsx';
 
-export default function Logon({ onSetEmail, onSetToken }) {
+export default function Logon() {
+    const { login } = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [authError, setAuthError] = useState('');
@@ -9,23 +11,9 @@ export default function Logon({ onSetEmail, onSetToken }) {
     async function handleSubmit(event) {
         event.preventDefault();
         setIsLoggingOn(true);
-        try{ 
-            const response = await fetch('/api/users/logon', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ email, password })
-            });
-            const data = await response.json();
-            if (response.status === 200 && data.email && data.csrfToken) {
-                onSetEmail(data.email);
-                onSetToken(data.csrfToken);
-            } else {
-                setAuthError(`Authentication failed: ${data?.message}`);
-            }
-        } catch (error) {
-            setAuthError(`Error: ${error.name} | ${error.message}`);
-        } finally {
+        const result = await login(email, password);
+        if (!result.success) {
+            setAuthError(result.error);
             setIsLoggingOn(false);
         }
     }
