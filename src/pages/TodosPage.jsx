@@ -1,6 +1,6 @@
 import {useEffect, useReducer } from 'react';
-import TodoForm from './TodoForm.jsx';
-import TodoList from './TodoList/TodoList.jsx'
+import TodoForm from '@/features/Todos/TodoForm.jsx';
+import TodoList from '@/features/Todos/TodoList/TodoList.jsx'
 import SortBy from '@/shared/SortBy.jsx';
 import useDebounce from '@/utils/useDebounce.js';
 import FilterInput from '@/shared/FilterInput.jsx';
@@ -9,7 +9,7 @@ import { TODO_ACTIONS } from '@/reducers/todoReducer.js';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 
 export default function TodosPage() {
-    const { token } = useAuth();
+    const { token, logout } = useAuth();
     const [state, dispatch] = useReducer(todoReducer, initialTodoState);
     
     const {
@@ -58,6 +58,7 @@ export default function TodosPage() {
                     });
                 } else {
                     if (response.status === 401) {
+                        logout();
                         throw new Error('unauthorized');
                     } else {
                         const errorBody = await response.json();
@@ -129,6 +130,7 @@ export default function TodosPage() {
                         },
                     });
                 } else {
+                    if (response.status === 401) logout();
                     const errorBody = await response.json();
                     throw new Error(errorBody.message);
                 }
@@ -165,6 +167,7 @@ export default function TodosPage() {
                 credentials: 'include',
             });
             if (!response.ok) {
+                if (response.status === 401) logout();
                 const errorBody = await response.json();
                 throw new Error(errorBody.message);
             }
@@ -203,6 +206,7 @@ export default function TodosPage() {
             });
             
             if (!response.ok) {
+                if (response.status === 401) logout();
                 const errorBody = await response.json();
                 throw new Error(errorBody.message);
             }

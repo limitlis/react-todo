@@ -1,17 +1,26 @@
-
+import { Routes, Route } from 'react-router';
 import './App.css';
-import TodosPage from '@/features/Todos/TodosPage';
-import Logon from '@/features/Logon';
 import Header from '@/shared/Header';
-import { useAuth } from '@/contexts/AuthContext.jsx';
+import TodosPage from '@/pages/TodosPage';
+import AboutPage from '@/pages/AboutPage';
+import NotFound from '@/pages/NotFoundPage';
+import LoginPage from '@/pages/LoginPage';
+import Profile from '@/pages/ProfilePage';
+import HomePage from '@/pages/HomePage';
 
 function App() {
-  const { isAuthenticated } = useAuth();
-
   return (
     <>
       <Header />
-      {isAuthenticated ? <TodosPage /> : <Logon />}
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/todos" element={<TodosPage />} />
+        <Route path="/profile" element={<Profile />} />
+        {/* Catch-all */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
     </>
   );
 }
