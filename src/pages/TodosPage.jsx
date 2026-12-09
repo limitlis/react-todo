@@ -30,7 +30,7 @@ export default function TodosPage() {
 
     const handleFilterChange = (newTerm) => dispatch({type: TODO_ACTIONS.SET_FILTER, payload: { filterTerm: newTerm }});
 
-    const statusFilter = searchParams.get('status') || 'all';  // Add this line
+    const statusFilter = searchParams.get('status') || 'all';
     const pageParam = parseInt(searchParams.get('page') ?? '0', 10);
     const limitParam = parseInt(searchParams.get('limit') ?? '99', 10);
     const page = Number.isFinite(pageParam) && pageParam >= 0 ? pageParam : 0;

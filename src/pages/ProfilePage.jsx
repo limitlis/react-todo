@@ -74,7 +74,7 @@ export default function ProfilePage() {
                                 <li>Active: { active }</li>
                             </ul>
                             <label htmlFor="progress">Completion Progress: {progress}%
-                                <progress class="progress-primary" value={progress} max="100" id="progress">{progress}%</progress>
+                                <progress className="progress-primary" value={progress} max="100" id="progress">{progress}%</progress>
                             </label>
                         </>
                     ) }
