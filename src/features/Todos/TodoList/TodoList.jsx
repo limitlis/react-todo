@@ -1,19 +1,42 @@
 import { useMemo } from 'react';
 import TodoListItem from './TodoListItem'
-function TodoList({ todoList, onUpdateTodo, onCompleteTodo, dataVersion }) {
+function TodoList({ todoList, onUpdateTodo, onCompleteTodo, dataVersion, statusFilter }) {
 
   const filteredTodoList = useMemo(() => {
-    const todos = todoList.filter((todo) => {
-      return !todo?.isCompleted;
-    });
+    let filteredTodos;
+    switch (statusFilter) {
+      case 'completed':
+        filteredTodos = todoList.filter((todo) => todo.isCompleted);
+        break;
+      case 'active':
+        filteredTodos = todoList.filter((todo) => !todo.isCompleted);
+        break;
+      case 'all':
+      default:
+        filteredTodos = todoList;
+        break;
+    }
     return {
-      todos,
+      todos: filteredTodos,
       version: dataVersion
     }
-  }, [todoList, dataVersion]);
+  }, [todoList, dataVersion, statusFilter]);
+
+  const getEmptyMessage = () => {
+    switch (statusFilter) {
+      case 'completed':
+        return 'No completed todos yet. Complete some tasks to see them here.';
+      case 'active':
+        return 'No active todos. Add a todo above to get started.';
+      case 'all':
+      default:
+        return 'Add todo above to get started.';
+    }
+  };
+
   return (
     filteredTodoList.todos?.length === 0 ?
-      <p>Add todo above to get started</p>
+      <p>{getEmptyMessage()}</p>
       :
         <ul>
         {
