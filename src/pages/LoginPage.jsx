@@ -25,14 +25,16 @@ export default function LoginPage() {
   // Handle login form submission
   async function handleSubmit(e) {
     e.preventDefault();
-    // ... existing login logic
+    setAuthError('');
+    setIsLoggingOn(true);
     const result = await login(email, password);
-    if (result.success) {
-      // useEffect will handle redirect
+    if (!result.success) {
+      setAuthError(result.error);
     }
+    setIsLoggingOn(false);
+    // useEffect will handle redirect
   }
   
-    // ... rest of component with form JSX
     return (
         <form onSubmit={handleSubmit}>
             { authError != '' ? <div className="alert alert-error"><p>{authError}</p></div> : '' }

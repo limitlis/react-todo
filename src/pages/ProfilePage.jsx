@@ -15,6 +15,7 @@ export default function ProfilePage() {
     const total = todoList.length;
     const completed = todoList.filter((t) => t.isCompleted).length;
     const active = total - completed;
+    const progress = Math.round((completed / total) * 100) || 0;
 
     useEffect(() => {
         if (!token) return;
@@ -50,7 +51,7 @@ export default function ProfilePage() {
         return () => {
             ignore = true;
         };
-    }, [token]);
+    }, [token, logout]);
     
     return (
         <>
@@ -72,6 +73,9 @@ export default function ProfilePage() {
                                 <li>Completed: { completed }</li>
                                 <li>Active: { active }</li>
                             </ul>
+                            <label htmlFor="progress">Completion Progress: {progress}%
+                                <progress class="progress-primary" value={progress} max="100" id="progress">{progress}%</progress>
+                            </label>
                         </>
                     ) }
                 </section>

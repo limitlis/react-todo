@@ -12,8 +12,6 @@ export default function Logoff() {
         setIsLoggingOff(true);
         const result = await logout();
         if (!result.success) {
-            console.error(result.error);
-            setError(result.error);
             setIsLoggingOff(false);
         } else {
             navigate('/login');
