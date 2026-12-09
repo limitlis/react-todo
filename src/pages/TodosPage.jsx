@@ -12,7 +12,7 @@ import StatusFilter from '@/shared/StatusFilter';
 
 export default function TodosPage() {
     const { token, logout } = useAuth();
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [searchParams, _setSearchParams] = useSearchParams();
     const [state, dispatch] = useReducer(todoReducer, initialTodoState);
     
     const {
@@ -98,7 +98,7 @@ export default function TodosPage() {
         return () => {
             _dataFetched = true;
         }
-    }, [token, sortBy, sortDirection, debouncedFilterTerm, page, limit]);
+    }, [token, sortBy, sortDirection, debouncedFilterTerm, page, limit, logout]);
     
     async function addTodo(todoTitle) {
         if (todoTitle?.length) {
