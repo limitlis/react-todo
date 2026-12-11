@@ -74,7 +74,7 @@ export function todoReducer(state, action) {
         case TODO_ACTIONS.COMPLETE_TODO_START:
             return {
                 ...state,
-                todoList: state.todoList.map((t) => (t.id === action.payload.id ? { ...t, isCompleted: true } : t)),
+                todoList: state.todoList.map((t) => (t.id === action.payload.id ? { ...t, isCompleted: action.payload?.isCompleted ?? true } : t)),
             };
 
         case TODO_ACTIONS.UPDATE_TODO_START:

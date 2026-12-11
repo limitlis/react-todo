@@ -163,12 +163,13 @@ export default function TodosPage() {
             type: TODO_ACTIONS.COMPLETE_TODO_START,
             payload: {
                 id,
+                isCompleted: !tmpTodo.isCompleted
             },
         });
         try {
             const response = await fetch(`/api/tasks/${id}`, {
                 method: 'PATCH',
-                body: JSON.stringify({ 'isCompleted': true }),
+                body: JSON.stringify({ 'isCompleted': !tmpTodo?.isCompleted }),
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
