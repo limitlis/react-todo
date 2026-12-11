@@ -1,15 +1,18 @@
 import {useEffect, useReducer } from 'react';
-import TodoForm from './TodoForm.jsx';
-import TodoList from './TodoList/TodoList.jsx'
+import TodoForm from '@/features/Todos/TodoForm.jsx';
+import TodoList from '@/features/Todos/TodoList/TodoList.jsx'
 import SortBy from '@/shared/SortBy.jsx';
 import useDebounce from '@/utils/useDebounce.js';
 import FilterInput from '@/shared/FilterInput.jsx';
 import { todoReducer, initialTodoState } from '@/reducers/todoReducer.js';
 import { TODO_ACTIONS } from '@/reducers/todoReducer.js';
 import { useAuth } from '@/contexts/AuthContext.jsx';
+import { useSearchParams } from 'react-router';
+import StatusFilter from '@/shared/StatusFilter';
 
 export default function TodosPage() {
-    const { token } = useAuth();
+    const { token, logout } = useAuth();
+    const [searchParams, _setSearchParams] = useSearchParams();
     const [state, dispatch] = useReducer(todoReducer, initialTodoState);
     
     const {
@@ -27,6 +30,12 @@ export default function TodosPage() {
 
     const handleFilterChange = (newTerm) => dispatch({type: TODO_ACTIONS.SET_FILTER, payload: { filterTerm: newTerm }});
 
+    const statusFilter = searchParams.get('status') || 'all';
+    const pageParam = parseInt(searchParams.get('page') ?? '0', 10);
+    const limitParam = parseInt(searchParams.get('limit') ?? '99', 10);
+    const page = Number.isFinite(pageParam) && pageParam >= 0 ? pageParam : 0;
+    const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 99;
+
     useEffect(() => {
         if (!token) return;
         // prefixing with `_` due to linter
@@ -37,7 +46,8 @@ export default function TodosPage() {
                 const paramsObject = {
                     sortBy,
                     sortDirection,
-                    limit: 100,
+                    page: String(page),
+                    limit: String(limit),
                 }
                 if (debouncedFilterTerm) {
                    paramsObject.find = debouncedFilterTerm;
@@ -58,6 +68,7 @@ export default function TodosPage() {
                     });
                 } else {
                     if (response.status === 401) {
+                        logout();
                         throw new Error('unauthorized');
                     } else {
                         const errorBody = await response.json();
@@ -87,7 +98,7 @@ export default function TodosPage() {
         return () => {
             _dataFetched = true;
         }
-    }, [token, sortBy, sortDirection, debouncedFilterTerm]);
+    }, [token, sortBy, sortDirection, debouncedFilterTerm, page, limit, logout]);
     
     async function addTodo(todoTitle) {
         if (todoTitle?.length) {
@@ -129,6 +140,7 @@ export default function TodosPage() {
                         },
                     });
                 } else {
+                    if (response.status === 401) logout();
                     const errorBody = await response.json();
                     throw new Error(errorBody.message);
                 }
@@ -165,6 +177,7 @@ export default function TodosPage() {
                 credentials: 'include',
             });
             if (!response.ok) {
+                if (response.status === 401) logout();
                 const errorBody = await response.json();
                 throw new Error(errorBody.message);
             }
@@ -203,6 +216,7 @@ export default function TodosPage() {
             });
             
             if (!response.ok) {
+                if (response.status === 401) logout();
                 const errorBody = await response.json();
                 throw new Error(errorBody.message);
             }
@@ -249,9 +263,10 @@ export default function TodosPage() {
                 onSortByChange={(value) => dispatch({ type: TODO_ACTIONS.SET_SORT, payload: { sortBy: value, sortDirection } })}
                 onSortDirectionChange={(value) => dispatch({ type: TODO_ACTIONS.SET_SORT, payload: { sortBy, sortDirection: value } })}
             />
+            <StatusFilter />
             <FilterInput filterTerm={filterTerm} onFilterChange={handleFilterChange}/>
             <TodoForm onAddTodo={addTodo} /> 
-            <TodoList todoList={todoList} onUpdateTodo={updateTodo} onCompleteTodo={completeTodo} dataVersion={dataVersion} />
+            <TodoList todoList={todoList} onUpdateTodo={updateTodo} onCompleteTodo={completeTodo} dataVersion={dataVersion} statusFilter={statusFilter} />
         </div>
     )
 }

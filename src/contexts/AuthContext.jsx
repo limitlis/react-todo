@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react';
+import { getSession, setSession, clearSession } from '@/utils/session';
 
 // Create the context
 const AuthContext = createContext();
@@ -15,8 +16,8 @@ export function useAuth() {
 
 export function AuthProvider({ children }) {
     // State for authentication
-    const [email, setEmail] = useState('');
-    const [token, setToken] = useState('');
+    const [email, setEmail] = useState(() => getSession()?.email ?? '');
+    const [token, setToken] = useState(() => getSession()?.token ?? '');
 
     // Functions will go here...
     const login = async (userEmail, password) => {
@@ -35,6 +36,7 @@ export function AuthProvider({ children }) {
                 // Success: Update state
                 setEmail(data.email);
                 setToken(data.csrfToken);
+                setSession({ email: data.email, token: data.csrfToken });
                 return { success: true };
             } else {
                 // Failure: Return error
@@ -66,6 +68,7 @@ export function AuthProvider({ children }) {
         } finally {
             setEmail('');
             setToken('');
+            clearSession();
         }
     };
     // Context value object
