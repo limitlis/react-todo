@@ -1,0 +1,31 @@
+# Netlify configuration
+# https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 needs Node 20.19+ / 22.12+.
+  NODE_VERSION = "24"
+
+# /api/* is proxied to the backend by an edge function (same job as the
+# `server.proxy` block in vite.config.js). It needs the VITE_TARGET
+# environment variable set in the Netlify UI: Site configuration ->
+# Environment variables. Edge functions run before the redirects below.
+[[edge_functions]]
+  path = "/api/*"
+  function = "api-proxy"
+
+# Single-page app fallback: let React Router handle every other route
+# (/todos, /profile, ...). Real files in dist/ are still served first.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Vite fingerprints everything in /assets, so it can be cached forever.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
