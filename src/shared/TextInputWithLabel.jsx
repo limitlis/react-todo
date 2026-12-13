@@ -4,16 +4,25 @@ function TextInputWithLabel({
   onChange,
   ref,
   value,
+  placeholder,
+  hideLabel = false,
+  className = '',
+  ...props
 }) {
     return (
         <>
-            <label htmlFor={elementId}>{labelText}</label>
+            {labelText && (
+                <label htmlFor={elementId} className={hideLabel ? 'sr-only' : 'label'}>{labelText}</label>
+            )}
             <input
-                type="text"
+                type='text'
                 id={elementId}
                 ref={ref}
                 value={value}
                 onChange={onChange}
+                placeholder={placeholder}
+                className={`input ${className}`}
+                {...props}
             />
         </>
     )
