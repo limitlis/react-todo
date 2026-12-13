@@ -15,6 +15,25 @@
     --color-brand-900: #174375;
     --color-brand-950: #122a4a;
 
+    --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    --animate-fade-in: fade-in 200ms var(--ease-snappy) both;
+    --animate-slide-down: slide-down 180ms var(--ease-snappy) both;
+    --animate-check-pop: check-pop 220ms var(--ease-snappy) both;
+
+    @keyframes fade-in {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slide-down {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes check-pop {
+        0% { transform: scale(0.6); opacity: 0; }
+        60% { transform: scale(1.15); opacity: 1; }
+        100% { transform: scale(1); }
+    }
 }
 
 @layer base {
@@ -32,13 +51,20 @@
     }
 
     a {
-        @apply text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300;
+        @apply text-brand-600 transition-colors duration-150 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300;
     }
 
     :focus-visible {
         @apply outline-2 outline-offset-2 outline-brand-500 dark:outline-brand-400;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 1ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 1ms !important;
+        }
+    }
 }
 
 
@@ -70,7 +96,7 @@
     }
 
     .auth-card {
-        @apply mx-auto mt-6 w-full max-w-sm p-6 sm:mt-12 sm:p-8;
+        @apply mx-auto mt-6 w-full max-w-sm animate-fade-in p-6 sm:mt-12 sm:p-8;
     }
 
     .site-header {
@@ -86,17 +112,21 @@
     }
 
     .brand-mark {
-        @apply grid size-9 place-items-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30;
+        @apply grid size-9 place-items-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/30 transition-transform duration-200 ease-(--ease-snappy);
     }
     .brand-name {
         @apply flex flex-col leading-tight;
     }
+    .brand:hover .brand-mark {
+        @apply -rotate-6 scale-105;
+    }
+
     .nav-list {
         @apply flex items-center gap-1;
     }
 
     .nav-link {
-        @apply rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
+        @apply rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
     }
 
     .nav-link.active {
@@ -104,7 +134,7 @@
     }
 
     .nav-mobile {
-        @apply border-t border-slate-200 bg-white md:hidden dark:border-slate-800 dark:bg-slate-900
+        @apply animate-slide-down border-t border-slate-200 bg-white md:hidden dark:border-slate-800 dark:bg-slate-900
         absolute left-0 right-0 top-16 z-0;
     }
 
@@ -135,7 +165,7 @@
 
     /* Buttons */
     .btn {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-(--ease-snappy) select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
     }
 
     .btn-primary {
@@ -155,7 +185,7 @@
     }
 
     .icon-btn {
-        @apply grid size-9 cursor-pointer place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
+        @apply grid size-9 cursor-pointer place-items-center rounded-lg text-slate-500 transition-[color,background-color,transform] duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-90 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white;
     }
 
     /* Forms */
@@ -164,7 +194,7 @@
     }
 
     .input {
-        @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-brand-400 dark:focus:ring-brand-400/20;
+        @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-brand-400 dark:focus:ring-brand-400/20;
     }
 
     .input-with-icon {
@@ -172,7 +202,7 @@
     }
 
     .input-with-icon > svg {
-        @apply pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400;
+        @apply pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400 transition-colors duration-150;
     }
 
     .input-with-icon:focus-within > svg {
@@ -188,7 +218,7 @@
     }
 
     .checkbox {
-        @apply relative grid size-5 shrink-0 cursor-pointer appearance-none place-items-center rounded-md border-2 border-slate-300 bg-white hover:border-brand-500 checked:border-brand-600 checked:bg-brand-600 focus-visible:ring-4 focus-visible:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900 dark:hover:border-brand-400 dark:checked:border-brand-500 dark:checked:bg-brand-500;
+        @apply relative grid size-5 shrink-0 cursor-pointer appearance-none place-items-center rounded-md border-2 border-slate-300 bg-white transition-[background-color,border-color,box-shadow] duration-150 hover:border-brand-500 checked:border-brand-600 checked:bg-brand-600 focus-visible:ring-4 focus-visible:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900 dark:hover:border-brand-400 dark:checked:border-brand-500 dark:checked:bg-brand-500;
     }
 
     .checkbox::after {
@@ -196,7 +226,7 @@
     }
 
     .checkbox:checked::after {
-        @apply block;
+        @apply block animate-check-pop;
     }
 
     .segmented {
@@ -204,7 +234,7 @@
     }
 
     .segmented-item {
-        @apply cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white;
+        @apply cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-slate-500 transition-[color,background-color,box-shadow] duration-150 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white;
     }
 
     .segmented-item[aria-pressed="true"] {
@@ -213,7 +243,7 @@
 
     /* Alerts */
     .alert {
-        @apply mb-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm;
+        @apply mb-4 flex animate-slide-down items-start gap-3 rounded-xl border px-4 py-3 text-sm;
     }
 
     .alert-error {
@@ -229,7 +259,7 @@
     }
 
     .alert-close {
-        @apply -m-1 grid size-7 cursor-pointer place-items-center rounded-lg text-red-500 hover:bg-red-100 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-900/40 dark:hover:text-red-200;
+        @apply -m-1 grid size-7 cursor-pointer place-items-center rounded-lg text-red-500 transition-colors hover:bg-red-100 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-900/40 dark:hover:text-red-200;
     }
 
     .spinner {
@@ -242,7 +272,7 @@
     }
 
     .stat {
-        @apply flex flex-col gap-2 p-3 hover:shadow-md sm:flex-row sm:items-center sm:gap-3 sm:p-4;
+        @apply flex flex-col gap-2 p-3 transition-shadow duration-200 hover:shadow-md sm:flex-row sm:items-center sm:gap-3 sm:p-4;
     }
 
     .stat-icon {
@@ -266,7 +296,7 @@
     }
 
     .progress-bar {
-        @apply h-full rounded-full bg-brand-500;
+        @apply h-full rounded-full bg-brand-500 transition-[width] duration-500 ease-(--ease-snappy);
     }
 
     /* Todo list */
@@ -291,7 +321,7 @@
     }
 
     .todo-row {
-        @apply flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/50;
+        @apply flex min-h-14 animate-fade-in items-center gap-3 px-4 py-2 transition-colors duration-150 hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/50;
     }
 
     .todo-row[aria-selected="true"] {
@@ -299,7 +329,7 @@
     }
 
     .todo-title {
-        @apply min-w-0 flex-1 cursor-text truncate rounded-md py-1 text-left text-sm font-medium text-slate-800 sm:text-[0.95rem] dark:text-slate-100;
+        @apply min-w-0 flex-1 cursor-text truncate rounded-md py-1 text-left text-sm font-medium text-slate-800 transition-colors duration-200 sm:text-[0.95rem] dark:text-slate-100;
     }
 
     .todo-row.is-completed {
@@ -312,7 +342,7 @@
         }
     }
     .todo-row-actions {
-        @apply flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100;
+        @apply flex items-center gap-1 transition-opacity duration-150 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100;
     }
 
     .todo-edit-form {
@@ -324,7 +354,7 @@
     }
 
     .empty-state {
-        @apply flex flex-col items-center gap-2 px-6 py-14 text-center text-sm text-slate-500 dark:text-slate-400;
+        @apply flex animate-fade-in flex-col items-center gap-2 px-6 py-14 text-center text-sm text-slate-500 dark:text-slate-400;
     }
 
     .empty-state-icon {
