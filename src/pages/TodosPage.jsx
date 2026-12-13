@@ -10,7 +10,7 @@ import { useAuth } from '@/contexts/AuthContext.jsx';
 import { useSearchParams } from 'react-router';
 import StatusFilter from '@/shared/StatusFilter';
 import TodoStats from '@/shared/TodoStats.jsx';
-import { AlertIcon, PlusIcon, XIcon } from '@/shared/Icons.jsx';
+import { AlertIcon, XIcon } from '@/shared/Icons.jsx';
 
 export default function TodosPage() {
     const { token, logout } = useAuth();
