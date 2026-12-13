@@ -1,4 +1,4 @@
-import {useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import TodoForm from '@/features/Todos/TodoForm.jsx';
 import TodoList from '@/features/Todos/TodoList/TodoList.jsx'
 import SortBy from '@/shared/SortBy.jsx';
@@ -9,11 +9,13 @@ import { TODO_ACTIONS } from '@/reducers/todoReducer.js';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import { useSearchParams } from 'react-router';
 import StatusFilter from '@/shared/StatusFilter';
+import { AlertIcon, PlusIcon, XIcon } from '@/shared/Icons.jsx';
 
 export default function TodosPage() {
     const { token, logout } = useAuth();
     const [searchParams, _setSearchParams] = useSearchParams();
     const [state, dispatch] = useReducer(todoReducer, initialTodoState);
+    const newTodoInputRef = useRef(null);
     
     const {
         todoList,
@@ -237,37 +239,53 @@ export default function TodosPage() {
 
 
     return (
-        <div style={{ position: 'relative'}}>
-            {
-                error !== '' && (
-                    <div className="alert alert-error">
-                            <p>{error}</p>
-                        <button className="alert-close" aria-label="Close" onClick={() => dispatch({type: TODO_ACTIONS.CLEAR_ERROR})}>&times;</button>
+        <main className='shell page'>
+
+            <div className='page-header'>
+                <div>
+                    <h1 className='page-title'>My todos</h1>
+                </div>
+            </div>
+
+            {error !== '' && (
+                <div className='alert alert-error' role='alert'>
+                    <AlertIcon className='mt-0.5 size-4 shrink-0' />
+                    <p className='alert-body'>{error}</p>
+                    <button type='button' className='alert-close' aria-label='Dismiss error' onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_ERROR })}>
+                        <XIcon />
+                    </button>
+                </div>
+            )}
+            {filterError !== '' && (
+                <div className='alert alert-error' role='alert'>
+                    <AlertIcon className='mt-0.5 size-4 shrink-0' />
+                    <p className='alert-body'>
+                        {filterError}
+                        <button type='button' className='alert-action' onClick={() => dispatch({ type: TODO_ACTIONS.RESET_FILTERS })}>Reset filters</button>
+                    </p>
+                    <button type='button' className='alert-close' aria-label='Dismiss error' onClick={() => dispatch({ type: TODO_ACTIONS.CLEAR_FILTER_ERROR })}>
+                        <XIcon />
+                    </button>
+                </div>
+            )}
+            <section className='card todo-panel' aria-busy={isTodoListLoading}>
+                <div className='todo-toolbar'>
+                    <StatusFilter />
+                    <div className='todo-toolbar-controls'>
+                        {isTodoListLoading && (
+                            <span className='spinner hidden text-brand-500 sm:inline-block' role='status' aria-label='Loading todos' />
+                        )}
+                        <FilterInput filterTerm={filterTerm} onFilterChange={handleFilterChange} />
+                        <SortBy
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSortChange={(payload) => dispatch({ type: TODO_ACTIONS.SET_SORT, payload })}
+                        />
                     </div>
-                )
-            }
-            {
-                filterError != '' &&(
-                    <div className="alert alert-error">
-                        <p>
-                            {filterError}
-                            <a className="secondary" onClick={() => dispatch({type: TODO_ACTIONS.RESET_FILTERS})} style={{marginLeft: '10px'}}>Reset Filters</a>
-                        </p>
-                        <button className="alert-close" aria-label="Close" onClick={() => dispatch({type: TODO_ACTIONS.CLEAR_FILTER_ERROR})}>&times;</button>
-                    </div>
-                )
-            }
-            {isTodoListLoading ? <div aria-busy="true" style={{ minHeight: '2rem', position: 'absolute', top: '0', right: '0' }}></div> : ''}
-            <SortBy
-                sortBy={sortBy}
-                sortDirection={sortDirection}
-                onSortByChange={(value) => dispatch({ type: TODO_ACTIONS.SET_SORT, payload: { sortBy: value, sortDirection } })}
-                onSortDirectionChange={(value) => dispatch({ type: TODO_ACTIONS.SET_SORT, payload: { sortBy, sortDirection: value } })}
-            />
-            <StatusFilter />
-            <FilterInput filterTerm={filterTerm} onFilterChange={handleFilterChange}/>
-            <TodoForm onAddTodo={addTodo} /> 
-            <TodoList todoList={todoList} onUpdateTodo={updateTodo} onCompleteTodo={completeTodo} dataVersion={dataVersion} statusFilter={statusFilter} />
-        </div>
+                </div>
+                <TodoForm onAddTodo={addTodo} ref={newTodoInputRef} />
+                <TodoList todoList={todoList} onUpdateTodo={updateTodo} onCompleteTodo={completeTodo} dataVersion={dataVersion} statusFilter={statusFilter} />
+            </section>
+        </main>
     )
 }

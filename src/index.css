@@ -178,6 +178,18 @@
         @apply block;
     }
 
+    .segmented {
+        @apply inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800;
+    }
+
+    .segmented-item {
+        @apply cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white;
+    }
+
+    .segmented-item[aria-pressed="true"] {
+        @apply bg-white text-brand-700 shadow-sm dark:bg-slate-950 dark:text-brand-300 dark:shadow-black/30;
+    }
+
     /* Alerts */
     .alert {
         @apply mb-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm;
@@ -203,4 +215,65 @@
         @apply inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent;
     }
 
+    /* Todo list */
+    .todo-panel {
+        @apply overflow-hidden;
+    }
+
+    .todo-toolbar {
+        @apply flex flex-col gap-3 border-b border-slate-200 p-3 sm:p-4 md:flex-row md:items-center md:justify-between dark:border-slate-800;
+    }
+
+    .todo-toolbar-controls {
+        @apply flex flex-col gap-2 sm:flex-row sm:items-center;
+    }
+
+    .todo-add {
+        @apply flex items-center gap-2 border-b border-slate-200 bg-slate-50/60 p-3 sm:px-4 dark:border-slate-800 dark:bg-slate-950/40;
+    }
+
+    .todo-list {
+        @apply divide-y divide-slate-100 dark:divide-slate-800;
+    }
+
+    .todo-row {
+        @apply flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-slate-50 sm:px-5 dark:hover:bg-slate-800/50;
+    }
+
+    .todo-row[aria-selected="true"] {
+        @apply bg-brand-50 shadow-[inset_3px_0_0] shadow-brand-500 dark:bg-brand-500/10 dark:shadow-brand-400;
+    }
+
+    .todo-title {
+        @apply min-w-0 flex-1 cursor-text truncate rounded-md py-1 text-left text-sm font-medium text-slate-800 sm:text-[0.95rem] dark:text-slate-100;
+    }
+
+    .todo-row.is-completed {
+        @apply bg-slate-50/30 sm:px-5 dark:bg-slate-800/30;
+        .todo-title {
+            @apply text-slate-400 line-through decoration-slate-500 dark:decoration-zinc-300 hover:decoration-0 decoration-1 dark:text-slate-500 dark:decoration-slate-600;
+        }
+        .todo-row-actions {
+            @apply hidden;
+        }
+    }
+    .todo-row-actions {
+        @apply flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100;
+    }
+
+    .todo-edit-form {
+        @apply flex flex-1 flex-col gap-2 sm:flex-row sm:items-center;
+    }
+
+    .todo-footer {
+        @apply border-t border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-500 sm:px-5 dark:border-slate-800 dark:bg-slate-950/40 dark:text-slate-400;
+    }
+
+    .empty-state {
+        @apply flex flex-col items-center gap-2 px-6 py-14 text-center text-sm text-slate-500 dark:text-slate-400;
+    }
+
+    .empty-state-icon {
+        @apply mb-1 grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300;
+    }
 }

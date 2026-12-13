@@ -1,5 +1,11 @@
 import { useSearchParams } from 'react-router';
 
+const STATUSES = [
+  { value: 'all', label: 'All' },
+  { value: 'active', label: 'Active' },
+  { value: 'completed', label: 'Completed' },
+];
+
 function StatusFilter() {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentStatus = searchParams.get('status') || 'all';
@@ -24,17 +30,18 @@ function StatusFilter() {
   };
 
   return (
-    <div>
-      <label htmlFor='statusFilter'>Show:</label>
-      <select
-        id='statusFilter'
-        value={currentStatus}
-        onChange={(e) => handleStatusChange(e.target.value)}
-      >
-        <option value='all'>All Todos</option>
-        <option value='active'>Active Todos</option>
-        <option value='completed'>Completed Todos</option>
-      </select>
+    <div className='segmented' role='group' aria-label='Filter todos by status'>
+      {STATUSES.map(({ value, label }) => (
+        <button
+          key={value}
+          type='button'
+          className='segmented-item flex-1 sm:flex-none'
+          aria-pressed={currentStatus === value}
+          onClick={() => handleStatusChange(value)}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

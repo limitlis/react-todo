@@ -1,30 +1,39 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import TextInputWithLabel from '@/shared/TextInputWithLabel';
 import { isValidTodoTitle } from '@/utils/todoValidation';
+import { PlusIcon } from '@/shared/Icons.jsx';
 
-function TodoForm({ onAddTodo }) {
-    const inputRef = useRef(null);
+function TodoForm({ onAddTodo, ref }) {
     const [workingTodoTitle, setWorkingTodoTitle] = useState('');
 
     const handleAddTodo = (event) => {
         event.preventDefault();
 
-        if (workingTodoTitle) {
+        if (isValidTodoTitle(workingTodoTitle)) {
             onAddTodo(workingTodoTitle);
             setWorkingTodoTitle('');
-            inputRef.current.focus();
+            ref?.current?.focus();
         }
     };
+
     return (
-        <form onSubmit={handleAddTodo}>
-            <TextInputWithLabel
-                elementId='todoTitle'
-                labelText='Todo'
-                ref={inputRef}
-                value={ workingTodoTitle }
-                onChange={(e) => setWorkingTodoTitle(e.target.value)}
-            />
-            <button type="submit" disabled={!isValidTodoTitle(workingTodoTitle)}>Add Todo</button>
+        <form onSubmit={handleAddTodo} className='todo-add'>
+            <div className='flex-1'>
+                <TextInputWithLabel
+                    elementId='todoTitle'
+                    labelText='New todo'
+                    hideLabel
+                    placeholder='Add a new todo…'
+                    ref={ref}
+                    value={workingTodoTitle}
+                    onChange={(e) => setWorkingTodoTitle(e.target.value)}
+                    autoComplete='off'
+                />
+            </div>
+            <button type='submit' className='btn btn-primary' disabled={!isValidTodoTitle(workingTodoTitle)}>
+                <PlusIcon />
+                <span className='sr-only sm:not-sr-only'>Add todo</span>
+            </button>
         </form>
     )
 }

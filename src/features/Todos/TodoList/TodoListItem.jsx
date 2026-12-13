@@ -1,6 +1,7 @@
 import TextInputWithLabel from '@/shared/TextInputWithLabel';
 import { isValidTodoTitle } from '@/utils/todoValidation';
 import { useEditableTitle } from '@/hooks/useEditableTitle';
+import { PencilIcon } from '@/shared/Icons.jsx';
 
 function TodoListItem({ todo, onUpdateTodo, onCompleteTodo }) {
     const {
@@ -15,36 +16,70 @@ function TodoListItem({ todo, onUpdateTodo, onCompleteTodo }) {
     function handleUpdate(event) {
         if (!isEditing) return;
         event.preventDefault();
+        if (!isValidTodoTitle(workingTitle)) return;
         const finalTitle = finishEdit();
         onUpdateTodo({ ...todo, title: finalTitle });
     }
+
+    function handleEditKeyDown(event) {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            cancelEdit();
+        }
+    }
+
+    const titleId = `todo-title-${todo.id}`;
+
     return (
-        <li>
-            <form onSubmit={handleUpdate}>
-                {isEditing ? (
-                    <>
-                        <TextInputWithLabel value={workingTitle} onChange={(event) => updateTitle(event.target.value)} />
-                        <button type='button' onClick={cancelEdit}>Cancel</button>
+        <li
+            className={`group todo-row ${todo.isCompleted ? 'is-completed' : ''}`}
+            data-todo-id={todo.id}
+        >
+            {isEditing ? (
+                <form onSubmit={handleUpdate} className='todo-edit-form'>
+                    <TextInputWithLabel
+                        elementId={`todo-edit-${todo.id}`}
+                        labelText='Edit todo title'
+                        hideLabel
+                        value={workingTitle}
+                        onChange={(event) => updateTitle(event.target.value)}
+                        onKeyDown={handleEditKeyDown}
+                        autoFocus
+                    />
+                    <div className='flex justify-end gap-2'>
+                        <button type='button' className='btn btn-ghost btn-sm' onClick={cancelEdit}>Cancel</button>
+                        <button
+                            type='submit'
+                            className='btn btn-primary btn-sm'
+                            disabled={!isValidTodoTitle(workingTitle)}
+                        >Save</button>
+                    </div>
+                </form>
+            ) : (
+                <>
+                    <input
+                        type='checkbox'
+                        className='checkbox'
+                        id={`checkbox${todo.id}`}
+                        aria-labelledby={titleId}
+                        checked={todo.isCompleted}
+                        onChange={() => onCompleteTodo(todo.id)}
+                    />
+                    <span id={titleId} className='todo-title' onClick={startEditing} title={todo.title}>
+                        {todo.title}
+                    </span>
+                    <div className='todo-row-actions'>
                         <button
                             type='button'
-                            onClick={handleUpdate}
-                            disabled={!isValidTodoTitle(workingTitle)}
-                        >Update</button>
-                    </>
-                ) : (
-                    <>
-                        <label style={{display: 'inline'}}>
-                            <input
-                                type="checkbox"
-                                id={`checkbox${todo.id}`}
-                                checked={todo.isCompleted}
-                                onChange={() => onCompleteTodo(todo.id)}
-                            />
-                        </label>
-                            <span onClick={() => startEditing()} style={{ cursor: 'pointer'}}>{todo.title}</span>
-                    </>
-                )}
-            </form>
+                            className='icon-btn'
+                            aria-label={`Edit "${todo.title}"`}
+                            onClick={startEditing}
+                        >
+                            <PencilIcon />
+                        </button>
+                    </div>
+                </>
+            )}
         </li>
     )
 }

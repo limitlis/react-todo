@@ -1,33 +1,30 @@
-export default function SortBy({ sortBy, sortDirection, onSortByChange, onSortDirectionChange }) {
+// One select that sets both the sort field and direction.
+const SORT_OPTIONS = [
+    { value: 'createdAt:desc', label: 'Newest first' },
+    { value: 'createdAt:asc', label: 'Oldest first' },
+    { value: 'title:asc', label: 'Title A–Z' },
+    { value: 'title:desc', label: 'Title Z–A' },
+];
+
+export default function SortBy({ sortBy, sortDirection, onSortChange }) {
+    function handleChange(event) {
+        const [nextSortBy, nextSortDirection] = event.target.value.split(':');
+        onSortChange({ sortBy: nextSortBy, sortDirection: nextSortDirection });
+    }
 
     return (
-        <div className="row">
-            <div className="col-12 col-md-6">
-                <label htmlFor="sortBy">Sort by
-                    <select
-                        name="sortBy"
-                        id="sortBy"
-                        value={sortBy}
-                        onChange={(event) => onSortByChange(event.target.value)}
-                    >
-                        <option value="createdAt">Created At</option>
-                        <option value="title">Title</option>
-                    </select>
-                </label>
-            </div>
-            <div className="col-12 col-md-6">
-                <label htmlFor="sortOrder">Sort Direction
-                    <select
-                        name="sortOrder"
-                        id="sortOrder"
-                        value={sortDirection}
-                        onChange={(event) => onSortDirectionChange(event.target.value)}
-                    >
-                        <option value="desc">Descending</option>
-                        <option value="asc">Ascending</option>
-                    </select>
-                </label>
-            </div>
+        <div className='sm:w-40'>
+            <label htmlFor='sortBy' className='sr-only'>Sort todos</label>
+            <select
+                id='sortBy'
+                className='input select'
+                value={`${sortBy}:${sortDirection}`}
+                onChange={handleChange}
+            >
+                {SORT_OPTIONS.map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                ))}
+            </select>
         </div>
     )
 }
