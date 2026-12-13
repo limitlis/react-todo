@@ -1,6 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useEffect, useReducer } from 'react';
 import { TODO_ACTIONS, todoReducer, initialTodoState } from '@/reducers/todoReducer';
+import TodoStats from '@/shared/TodoStats.jsx';
 
 export default function ProfilePage() {
     const [state, dispatch] = useReducer(todoReducer, initialTodoState);
@@ -11,11 +12,6 @@ export default function ProfilePage() {
     } = useAuth();
     
     const { todoList, isTodoListLoading, error } = state;
-
-    const total = todoList.length;
-    const completed = todoList.filter((t) => t.isCompleted).length;
-    const active = total - completed;
-    const progress = Math.round((completed / total) * 100) || 0;
 
     useEffect(() => {
         if (!token) return;
@@ -55,30 +51,19 @@ export default function ProfilePage() {
     
     return (
         <>
-            <hr />
-            <main className="container">
-                <hgroup>
-                    <h2>Profile</h2>
-                    <p className="hero-tagline">Welcome back, { email }</p>
-                </hgroup>
-                <section>
-                    { error && <p role="alert">{ error }</p> }
-                    { isTodoListLoading ? (
-                        <p aria-busy="true">Loading todo statistics...</p>
-                    ) : (
-                        <>
-                            <h3>Your Stats</h3>
-                            <ul>
-                                <li>Total: { total }</li>
-                                <li>Completed: { completed }</li>
-                                <li>Active: { active }</li>
-                            </ul>
-                            <label htmlFor="progress">Completion Progress: {progress}%
-                                <progress className="progress-primary" value={progress} max="100" id="progress">{progress}%</progress>
-                            </label>
-                        </>
-                    ) }
-                </section>
+            <main className="shell page">
+                <div className="page-header block">
+                    <h1 className="page-title">Profile</h1>
+                    <p className="page-subtitle">Welcome back, { email }</p>
+                </div>
+                { error && <p role="alert" className="alert alert-error">{ error }</p> }
+                { isTodoListLoading ? (
+                    <p aria-busy="true" className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                        <span className="spinner text-brand-500" /> Loading todo statistics...
+                    </p>
+                ) : (
+                    <TodoStats todoList={todoList} ariaLabel="Your stats" />
+                ) }
             </main>
         </>
     )

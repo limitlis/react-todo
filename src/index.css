@@ -215,6 +215,39 @@
         @apply inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent;
     }
 
+    /* Stats*/
+    .stats {
+        @apply mb-6 grid grid-cols-3 gap-2 sm:gap-4;
+    }
+
+    .stat {
+        @apply flex flex-col gap-2 p-3 hover:shadow-md sm:flex-row sm:items-center sm:gap-3 sm:p-4;
+    }
+
+    .stat-icon {
+        @apply grid size-9 shrink-0 place-items-center rounded-xl sm:size-11;
+    }
+
+    .stat-icon > svg {
+        @apply size-4 sm:size-5;
+    }
+
+    .stat-label {
+        @apply text-xs text-slate-500 sm:text-sm dark:text-slate-400;
+    }
+
+    .stat-value {
+        @apply text-xl font-bold text-slate-900 tabular-nums sm:text-2xl dark:text-white;
+    }
+
+    .progress {
+        @apply h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800;
+    }
+
+    .progress-bar {
+        @apply h-full rounded-full bg-brand-500;
+    }
+
     /* Todo list */
     .todo-panel {
         @apply overflow-hidden;

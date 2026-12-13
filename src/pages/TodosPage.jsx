@@ -9,6 +9,7 @@ import { TODO_ACTIONS } from '@/reducers/todoReducer.js';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import { useSearchParams } from 'react-router';
 import StatusFilter from '@/shared/StatusFilter';
+import TodoStats from '@/shared/TodoStats.jsx';
 import { AlertIcon, PlusIcon, XIcon } from '@/shared/Icons.jsx';
 
 export default function TodosPage() {
@@ -268,6 +269,7 @@ export default function TodosPage() {
                     </button>
                 </div>
             )}
+            <TodoStats todoList={todoList} />
             <section className='card todo-panel' aria-busy={isTodoListLoading}>
                 <div className='todo-toolbar'>
                     <StatusFilter />
