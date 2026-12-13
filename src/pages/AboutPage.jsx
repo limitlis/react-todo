@@ -1,14 +1,13 @@
 export default function AboutPage() {
     return (
         <>
-            <hr />
-            <main className="container">
-                <hgroup>
-                    <h2>About</h2>
-                    <p>ToDo app built for Code the Dream's React course.</p>
-                </hgroup>
+            <main className="shell page">
+                <div className="page-header block">
+                    <h1 className="page-title">About</h1>
+                    <p className="page-subtitle">ToDo app built for Code the Dream's React course.</p>
+                </div>
 
-                <section>
+                <section className="card prose-section p-5 sm:p-6">
                     <h3>What it does</h3>
                     <p>
                         A simple todo task manager: log on, add the things you need to get
@@ -16,7 +15,7 @@ export default function AboutPage() {
                     </p>
                 </section>
 
-                <section>
+                <section className="card prose-section p-5 sm:p-6">
                     <h3>Features</h3>
                     <ul>
                         <li>Add new todos with a validated title</li>
@@ -28,7 +27,7 @@ export default function AboutPage() {
                     </ul>
                 </section>
 
-                <section>
+                <section className="card prose-section p-5 sm:p-6">
                     <h3>Technologies used</h3>
                     <ul>
                         <li>
@@ -44,7 +43,7 @@ export default function AboutPage() {
                             <strong>Vite</strong>: fast dev server and production builds
                         </li>
                         <li>
-                            <strong>MUCSS</strong>: lightweight classless CSS styling
+                            <strong>Tailwind CSS</strong>: utility-first styling
                         </li>
                         <li>
                             <strong>oxlint</strong>: linting

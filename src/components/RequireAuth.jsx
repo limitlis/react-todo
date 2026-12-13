@@ -14,7 +14,7 @@ export default function RequireAuth({ children }) {
     }, [isAuthenticated, navigate, location]);
 
     if (!isAuthenticated) {
-        return <p aria-busy="true">Redirecting to login...</p>;
+        return <p aria-busy='true' className='shell page text-sm text-slate-500 dark:text-slate-400'>Redirecting to login...</p>;
     }
 
     return children;

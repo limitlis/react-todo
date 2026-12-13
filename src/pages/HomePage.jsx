@@ -15,9 +15,7 @@ function HomePage() {
   }, [isAuthenticated, navigate]);
 
   return (
-    <div>
-      <p>Redirecting...</p>
-    </div>
+    <p className='shell page text-sm text-slate-500 dark:text-slate-400'>Redirecting...</p>
   );
 }
 
