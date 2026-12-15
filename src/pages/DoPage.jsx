@@ -4,15 +4,17 @@ import confetti from 'canvas-confetti';
 import MotivationGif from '@/features/Do/MotivationGif.jsx';
 import { todoReducer, initialTodoState, TODO_ACTIONS } from '@/reducers/todoReducer.js';
 import { useAuth } from '@/contexts/AuthContext.jsx';
+import PriorityButton from '@/shared/PriorityButton.jsx';
+import { priorityRank } from '@/utils/priority.js';
 import { AlertIcon, CheckIcon } from '@/shared/Icons.jsx';
-
-// Priority is optional: a task without one counts as medium.
-const PRIORITY_RANK = { high: 3, medium: 2, low: 1 };
-const rank = (todo) => PRIORITY_RANK[todo.priority] ?? PRIORITY_RANK.medium;
 
 // Highest priority first, then oldest first.
 const byPriorityThenAge = (a, b) =>
-    rank(b) - rank(a) || String(a.createdAt).localeCompare(String(b.createdAt));
+    priorityRank(b) - priorityRank(a) || String(a.createdAt).localeCompare(String(b.createdAt));
+
+// Unfinished todos, plus the one just finished until "Next" is clicked.
+const buildQueue = (todos, doneId) =>
+    todos.filter((t) => !t.isCompleted || t.id === doneId).sort(byPriorityThenAge);
 
 // Confetti falls from just under the sticky header (h-16, 64px). Its canvas
 // sits below the header's z-20, so pieces slide out from behind it.
@@ -36,7 +38,7 @@ export default function DoPage() {
     // Fetching and completing use the shared todo reducer. The rest is only
     // about this page, so it stays in local state.
     const [{ todoList, error, isTodoListLoading }, dispatch] = useReducer(todoReducer, initialTodoState);
-    const [position, setPosition] = useState(0);
+    const [currentId, setCurrentId] = useState(null); // the todo on screen
     const [gifRound, setGifRound] = useState(0);
     const [isSaving, setIsSaving] = useState(false);
     const [doneId, setDoneId] = useState(null); // finished, waiting for "Next"
@@ -71,7 +73,9 @@ export default function DoPage() {
                     throw new Error((await response.json()).message);
                 }
                 const tasks = response.ok ? (await response.json()).tasks : [];
-                if (!isStale) dispatch({ type: TODO_ACTIONS.FETCH_SUCCESS, payload: { todos: tasks } });
+                if (isStale) return;
+                dispatch({ type: TODO_ACTIONS.FETCH_SUCCESS, payload: { todos: tasks } });
+                setCurrentId(buildQueue(tasks, null)[0]?.id ?? null);
             } catch (error) {
                 if (isStale) return;
                 setLoadFailed(true);
@@ -84,13 +88,11 @@ export default function DoPage() {
         return () => { isStale = true; };
     }, [token, request, loadAttempt]);
 
-    // Unfinished todos, plus the one just finished until "Next" is clicked.
-    const queue = useMemo(
-        () => todoList.filter((t) => !t.isCompleted || t.id === doneId).sort(byPriorityThenAge),
-        [todoList, doneId],
-    );
+    const queue = useMemo(() => buildQueue(todoList, doneId), [todoList, doneId]);
     const count = queue.length;
-    const todo = count ? queue[position % count] : null;
+    const index = Math.max(0, queue.findIndex((t) => t.id === currentId));
+    const todo = queue[index] ?? null;
+    const nextTodo = queue[(index + 1) % count]; // wraps around
 
     async function completeTodo() {
         const completing = todo;
@@ -120,9 +122,29 @@ export default function DoPage() {
         }
     }
 
+    // Priority re-sorts the queue, but the todo on screen stays put.
+    async function changePriority(priority) {
+        const changing = todo;
+        dispatch({ type: TODO_ACTIONS.UPDATE_TODO_START, payload: { todo: { ...changing, priority } } });
+        try {
+            const response = await request(`/api/tasks/${changing.id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ priority }),
+            });
+            if (!response.ok) throw new Error((await response.json()).message);
+            dispatch({ type: TODO_ACTIONS.UPDATE_TODO_SUCCESS });
+        } catch (error) {
+            dispatch({
+                type: TODO_ACTIONS.UPDATE_TODO_ERROR,
+                payload: { originalTodo: changing, message: `Could not change priority: ${error.message}` },
+            });
+        }
+    }
+
     function showNext() {
         setDoneId(null); // drops the finished todo from the queue
-        setPosition(position % count % (count - 1));
+        setCurrentId(nextTodo.id);
         setGifRound((round) => round + 1);
     }
 
@@ -156,10 +178,10 @@ export default function DoPage() {
 
                     {todo && (
                         <>
-                            <p className='text-xs font-medium text-slate-500 dark:text-slate-400'>
-                                {todo.priority === 'high' && <span className='text-fuchsia-600 dark:text-fuchsia-300'>High priority · </span>}
-                                {(position % count) + 1} of {count}
-                            </p>
+                            <div className='flex h-9 items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400'>
+                                {!isDone && <PriorityButton key={todo.id} priority={todo.priority} subject={todo.title} onChange={changePriority} />}
+                                <span>{index + 1} of {count}</span>
+                            </div>
                             <h2 className={`text-xl break-words ${isDone ? 'line-through opacity-60' : ''}`}>{todo.title}</h2>
                             <div className='flex flex-wrap justify-center gap-2'>
                                 {isDone ? (
@@ -174,7 +196,7 @@ export default function DoPage() {
                                             Done
                                         </button>
                                         {count > 1 && (
-                                            <button type='button' className='btn btn-ghost' onClick={() => setPosition((position % count + 1) % count)} disabled={isSaving}>
+                                            <button type='button' className='btn btn-ghost' onClick={() => setCurrentId(nextTodo.id)} disabled={isSaving}>
                                                 Skip
                                             </button>
                                         )}

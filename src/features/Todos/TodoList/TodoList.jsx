@@ -1,8 +1,16 @@
 import { useMemo } from 'react';
 import TodoListItem from './TodoListItem'
 import { CheckCircleIcon } from '@/shared/Icons.jsx';
+import { priorityRank } from '@/utils/priority.js';
 
-function TodoList({ todoList, onUpdateTodo, onCompleteTodo, dataVersion, statusFilter }) {
+// A todo that is still being saved has no createdAt yet, so it counts as newest.
+function newestFirst(a, b) {
+  if (!a.createdAt) return b.createdAt ? -1 : 0;
+  if (!b.createdAt) return 1;
+  return b.createdAt.localeCompare(a.createdAt);
+}
+
+function TodoList({ todoList, onUpdateTodo, onCompleteTodo, onChangePriority, dataVersion, statusFilter, sortBy, sortDirection }) {
 
   const filteredTodoList = useMemo(() => {
     let filteredTodos;
@@ -18,11 +26,17 @@ function TodoList({ todoList, onUpdateTodo, onCompleteTodo, dataVersion, statusF
         filteredTodos = todoList;
         break;
     }
+    if (sortBy === 'priority') {
+      const direction = sortDirection === 'asc' ? 1 : -1;
+      // Same priority: newest first.
+      filteredTodos = [...filteredTodos].sort((a, b) =>
+        (priorityRank(a) - priorityRank(b)) * direction || newestFirst(a, b));
+    }
     return {
       todos: filteredTodos,
       version: dataVersion
     }
-  }, [todoList, dataVersion, statusFilter]);
+  }, [todoList, dataVersion, statusFilter, sortBy, sortDirection]);
 
   const getEmptyMessage = () => {
     switch (statusFilter) {
@@ -48,7 +62,7 @@ function TodoList({ todoList, onUpdateTodo, onCompleteTodo, dataVersion, statusF
         </div>
       ) : (
         <ul className='todo-list' aria-label='Todos'>
-          {todos.map(todo => <TodoListItem key={todo.id} todo={todo} onUpdateTodo={onUpdateTodo} onCompleteTodo={onCompleteTodo} />)}
+          {todos.map(todo => <TodoListItem key={todo.id} todo={todo} onUpdateTodo={onUpdateTodo} onCompleteTodo={onCompleteTodo} onChangePriority={onChangePriority} />)}
         </ul>
       )}
       <p className='todo-footer' aria-live='polite'>

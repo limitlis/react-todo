@@ -1,20 +1,21 @@
 import { useSearchParams } from 'react-router';
+import { DEFAULT_STATUS } from '@/utils/todoStatus.js';
 
 const STATUSES = [
-  { value: 'all', label: 'All' },
   { value: 'active', label: 'Active' },
   { value: 'completed', label: 'Completed' },
+  { value: 'all', label: 'All' },
 ];
 
 function StatusFilter() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentStatus = searchParams.get('status') || 'all';
+  const currentStatus = searchParams.get('status') || DEFAULT_STATUS;
 
   const handleStatusChange = (status) => {
     const nextParams = new URLSearchParams(searchParams);
 
-    if (status === 'all') {
-      // Remove status param for 'all' to keep URL clean
+    if (status === DEFAULT_STATUS) {
+      // Remove the status param for the default tab to keep the URL clean
       nextParams.delete('status');
     } else {
       nextParams.set('status', status);

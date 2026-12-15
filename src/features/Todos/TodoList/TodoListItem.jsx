@@ -1,9 +1,10 @@
 import TextInputWithLabel from '@/shared/TextInputWithLabel';
 import { isValidTodoTitle } from '@/utils/todoValidation';
 import { useEditableTitle } from '@/hooks/useEditableTitle';
+import PriorityButton from '@/shared/PriorityButton.jsx';
 import { PencilIcon } from '@/shared/Icons.jsx';
 
-function TodoListItem({ todo, onUpdateTodo, onCompleteTodo }) {
+function TodoListItem({ todo, onUpdateTodo, onCompleteTodo, onChangePriority }) {
     const {
         isEditing,
         workingTitle,
@@ -68,6 +69,13 @@ function TodoListItem({ todo, onUpdateTodo, onCompleteTodo }) {
                     <span id={titleId} className='todo-title' onClick={startEditing} title={todo.title}>
                         {todo.title}
                     </span>
+                    {!todo.isCompleted && (
+                        <PriorityButton
+                            priority={todo.priority}
+                            subject={todo.title}
+                            onChange={(priority) => onChangePriority(todo, priority)}
+                        />
+                    )}
                     <div className='todo-row-actions'>
                         <button
                             type='button'

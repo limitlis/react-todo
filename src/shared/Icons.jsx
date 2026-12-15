@@ -30,3 +30,14 @@ export const CheckCircleIcon = (props) => <Icon {...props}><circle cx='12' cy='1
 export const CalendarIcon = (props) => <Icon {...props}><rect x='3' y='5' width='18' height='16' rx='2' /><path d='M16 3v4M8 3v4M3 10h18' /></Icon>;
 export const LogOutIcon = (props) => <Icon {...props}><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' /><path d='m16 17 5-5-5-5M21 12H9' /></Icon>;
 export const AlertIcon = (props) => <Icon {...props}><circle cx='12' cy='12' r='9' /><path d='M12 8v4M12 16h.01' /></Icon>;
+
+// Signal-strength bars: the dimmed bars are the levels that aren't reached.
+export const PriorityLowIcon = (props) => <Icon {...props}>
+    <path strokeOpacity='.4' d='M14 20h.01M18 20h.01' />
+    <path d='M6 20v-4m4 4v-8' />
+</Icon>;
+export const PriorityMediumIcon = (props) => <Icon {...props}>
+    <path strokeOpacity='.4' d='M18 20h.01' />
+    <path d='M6 20v-4m4 4v-8m4 8V8' />
+</Icon>;
+export const PriorityHighIcon = (props) => <Icon {...props}><path d='M6 20v-4m4 4v-8m4 8V8m4 12V4' /></Icon>;

@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext.jsx';
 import { useSearchParams } from 'react-router';
 import StatusFilter from '@/shared/StatusFilter';
 import TodoStats from '@/shared/TodoStats.jsx';
+import { DEFAULT_STATUS } from '@/utils/todoStatus.js';
 import { AlertIcon, XIcon } from '@/shared/Icons.jsx';
 
 export default function TodosPage() {
@@ -31,9 +32,13 @@ export default function TodosPage() {
     
     const debouncedFilterTerm = useDebounce(filterTerm, 300); 
 
+    const isPrioritySort = sortBy === 'priority';
+    const serverSortBy = isPrioritySort ? 'createdAt' : sortBy;
+    const serverSortDirection = isPrioritySort ? 'desc' : sortDirection;
+
     const handleFilterChange = (newTerm) => dispatch({type: TODO_ACTIONS.SET_FILTER, payload: { filterTerm: newTerm }});
 
-    const statusFilter = searchParams.get('status') || 'all';
+    const statusFilter = searchParams.get('status') || DEFAULT_STATUS;
     const pageParam = parseInt(searchParams.get('page') ?? '0', 10);
     const limitParam = parseInt(searchParams.get('limit') ?? '99', 10);
     const page = Number.isFinite(pageParam) && pageParam >= 0 ? pageParam : 0;
@@ -47,8 +52,8 @@ export default function TodosPage() {
             dispatch({ type: TODO_ACTIONS.FETCH_START });
             try {
                 const paramsObject = {
-                    sortBy,
-                    sortDirection,
+                    sortBy: serverSortBy,
+                    sortDirection: serverSortDirection,
                     page: String(page),
                     limit: String(limit),
                 }
@@ -79,7 +84,7 @@ export default function TodosPage() {
                     }
                 }
             } catch (error) {
-                if (debouncedFilterTerm || sortBy !== 'createdAt' || sortDirection !== 'desc') {
+                if (debouncedFilterTerm || serverSortBy !== 'createdAt' || serverSortDirection !== 'desc') {
                     dispatch({
                         type: TODO_ACTIONS.FETCH_ERROR,
                         payload: {
@@ -101,7 +106,7 @@ export default function TodosPage() {
         return () => {
             _dataFetched = true;
         }
-    }, [token, sortBy, sortDirection, debouncedFilterTerm, page, limit, logout]);
+    }, [token, serverSortBy, serverSortDirection, debouncedFilterTerm, page, limit, logout]);
     
     async function addTodo(todoTitle) {
         if (todoTitle?.length) {
@@ -199,6 +204,32 @@ export default function TodosPage() {
         }
 
     }
+    async function changePriority(todo, priority) {
+        dispatch({ type: TODO_ACTIONS.UPDATE_TODO_START, payload: { todo: { ...todo, priority } } });
+        try {
+            const response = await fetch(`/api/tasks/${todo.id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ priority }),
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': token,
+                },
+                credentials: 'include',
+            });
+            if (!response.ok) {
+                if (response.status === 401) logout();
+                const errorBody = await response.json();
+                throw new Error(errorBody.message);
+            }
+            dispatch({ type: TODO_ACTIONS.UPDATE_TODO_SUCCESS });
+        } catch (error) {
+            dispatch({
+                type: TODO_ACTIONS.UPDATE_TODO_ERROR,
+                payload: { originalTodo: todo, message: `Could not change priority: ${error.message}` },
+            });
+        }
+    }
     async function updateTodo(editedTodo) {
         let editedTodoPreviousState = todoList.find((todo) => todo.id === editedTodo.id);
         dispatch({
@@ -286,7 +317,7 @@ export default function TodosPage() {
                     </div>
                 </div>
                 <TodoForm onAddTodo={addTodo} ref={newTodoInputRef} />
-                <TodoList todoList={todoList} onUpdateTodo={updateTodo} onCompleteTodo={completeTodo} dataVersion={dataVersion} statusFilter={statusFilter} />
+                <TodoList todoList={todoList} onUpdateTodo={updateTodo} onCompleteTodo={completeTodo} onChangePriority={changePriority} dataVersion={dataVersion} statusFilter={statusFilter} sortBy={sortBy} sortDirection={sortDirection} />
             </section>
         </main>
     )

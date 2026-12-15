@@ -4,6 +4,8 @@ const SORT_OPTIONS = [
     { value: 'createdAt:asc', label: 'Oldest first' },
     { value: 'title:asc', label: 'Title A–Z' },
     { value: 'title:desc', label: 'Title Z–A' },
+    { value: 'priority:desc', label: 'Priority: high first' },
+    { value: 'priority:asc', label: 'Priority: low first' },
 ];
 
 export default function SortBy({ sortBy, sortDirection, onSortChange }) {
@@ -13,7 +15,7 @@ export default function SortBy({ sortBy, sortDirection, onSortChange }) {
     }
 
     return (
-        <div className='sm:w-40'>
+        <div className='sm:w-48'>
             <label htmlFor='sortBy' className='sr-only'>Sort todos</label>
             <select
                 id='sortBy'
