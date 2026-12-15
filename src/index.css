@@ -357,6 +357,19 @@
         @apply flex animate-fade-in flex-col items-center gap-2 px-6 py-14 text-center text-sm text-slate-500 dark:text-slate-400;
     }
 
+    /* Do page */
+    .gif-frame {
+        @apply relative w-full overflow-hidden rounded-2xl;
+    }
+
+    .skeleton {
+        @apply animate-pulse bg-slate-200 dark:bg-slate-800;
+    }
+
+    .do-card {
+        @apply mb-4 flex min-h-44 flex-col items-center justify-center gap-3 p-5 text-center;
+    }
+
     .empty-state-icon {
         @apply mb-1 grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300;
     }

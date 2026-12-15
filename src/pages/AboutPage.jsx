@@ -24,6 +24,7 @@ export default function AboutPage() {
                         <li>Sort todos by field and direction</li>
                         <li>Filter todos with a debounced search box</li>
                         <li>Access Todo list from any device</li>
+                        <li>Motivational "Do it" page with random gifs</li>
                     </ul>
                 </section>
 

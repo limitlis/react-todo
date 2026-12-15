@@ -6,6 +6,7 @@ import LoginPage from '@/pages/LoginPage';
 import TodosPage from '@/pages/TodosPage';
 import ProfilePage from '@/pages/ProfilePage';
 import NotFoundPage from '@/pages/NotFoundPage';
+import DoPage from '@/pages/DoPage';
 import RequireAuth from '@/components/RequireAuth';
 import Header from '@/shared/Header';
 
@@ -17,6 +18,14 @@ function App() {
         <Route path='/' element={<HomePage />} />
         <Route path='/about' element={<AboutPage />} />
         <Route path='/login' element={<LoginPage />} />
+        <Route
+          path='/do'
+          element={
+            <RequireAuth>
+              <DoPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path='/todos'
           element={

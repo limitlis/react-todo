@@ -5,7 +5,7 @@ export default function Navigation({ className = '', onNavigate }) {
     const { isAuthenticated } = useAuth();
 
     const links = isAuthenticated
-        ? [['/todos', 'Todos'], ['/profile', 'Profile'], ['/about', 'About']]
+        ? [['/todos', 'Todos'], ['/do', 'Do It'], ['/profile', 'Profile'], ['/about', 'About']]
         : [['/about', 'About'], ['/login', 'Login']];
 
     return (
