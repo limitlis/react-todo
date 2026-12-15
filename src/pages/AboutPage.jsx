@@ -54,6 +54,22 @@ export default function AboutPage() {
                         </li>
                     </ul>
                 </section>
+
+                <section className="prose-section p-1">
+                    <h3>Links</h3>
+
+                    <ul>
+                        <li>
+                            Source: <a href="https://github.com/limitlis/react-todo" target='_blank' rel='nofollow external'>github.com/limitlis/react-todo</a>
+                        </li>
+                        <li>
+                            Created By: <a href="https://limitlis.com" target='_blank' rel='author external'>limitlis.com</a>
+                        </li>
+                        <li>
+                            Code the Dream: <a href="https://codethedream.org" target='_blank' rel='nofollow external'>codethedream.org</a>
+                        </li>
+                    </ul>
+                </section>
             </main>
         </>
     );
