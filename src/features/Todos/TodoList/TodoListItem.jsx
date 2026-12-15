@@ -79,16 +79,16 @@ function TodoListItem({ todo, onUpdateTodo, onCompleteTodo, onChangePriority }) 
                         checked={todo.isCompleted}
                         onChange={() => onCompleteTodo(todo.id)}
                     />
+                    <PriorityButton
+                        priority={todo.priority}
+                        subject={todo.title}
+                        onChange={(priority) => onChangePriority(todo, priority)}
+                        disabled={todo.isCompleted}
+                        className='-mx-1.5'
+                    />
                     <span id={titleId} className='todo-title' onClick={startEditing} title={todo.title}>
                         {todo.title}
                     </span>
-                    {!todo.isCompleted && (
-                        <PriorityButton
-                            priority={todo.priority}
-                            subject={todo.title}
-                            onChange={(priority) => onChangePriority(todo, priority)}
-                        />
-                    )}
                     <div className='todo-row-actions'>
                         <button
                             type='button'

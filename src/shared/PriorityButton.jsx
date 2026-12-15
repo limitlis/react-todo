@@ -24,7 +24,7 @@ const LEVELS = {
 
 const SETTLE_MS = 500;
 
-export default function PriorityButton({ priority, subject, onChange }) {
+export default function PriorityButton({ priority, subject, onChange, disabled = false, className = '' }) {
     const saved = priority in LEVELS ? priority : 'medium';
     const [pending, setPending] = useState(null);
     const timer = useRef(null);
@@ -59,13 +59,15 @@ export default function PriorityButton({ priority, subject, onChange }) {
     }
 
     const { label, Icon, tone } = LEVELS[pending ?? saved];
+    const description = `${label} priority${subject ? ` for "${subject}"` : ''}.`;
 
     return (
         <button
             type='button'
-            className={`icon-btn ${tone}`}
+            className={`icon-btn shrink-0 disabled:pointer-events-none disabled:opacity-40 ${tone} ${className}`}
             onClick={cycle}
-            aria-label={`${label} priority${subject ? ` for "${subject}"` : ''}. Click to change.`}
+            disabled={disabled}
+            aria-label={disabled ? description : `${description} Click to change.`}
             title={`${label} priority. Click to change.`}
         >
             <Icon className='size-6' />
