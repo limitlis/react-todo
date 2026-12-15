@@ -110,12 +110,13 @@ export default function TodosPage() {
         }
     }, [token, serverSortBy, serverSortDirection, searchTerm, page, limit, logout]);
     
-    async function addTodo(todoTitle) {
+    async function addTodo(todoTitle, priority) {
         if (todoTitle?.length) {
             const tmpID = Date.now();
             const newTodo = {
                 id: tmpID,
                 title: todoTitle,
+                priority,
                 isCompleted: false
             }
 

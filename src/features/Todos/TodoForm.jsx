@@ -2,10 +2,12 @@ import { useState } from 'react';
 import TextInputWithLabel from '@/shared/TextInputWithLabel';
 import { TITLE_MAX_LENGTH, validateTodoTitle } from '@/utils/validation';
 import { PlusIcon } from '@/shared/Icons.jsx';
+import PriorityButton from '@/shared/PriorityButton.jsx';
 
 function TodoForm({ onAddTodo, ref }) {
     const [workingTodoTitle, setWorkingTodoTitle] = useState('');
     const [error, setError] = useState('');
+    const [priority, setPriority] = useState('medium');
 
     const handleAddTodo = (event) => {
         event.preventDefault();
@@ -16,14 +18,15 @@ function TodoForm({ onAddTodo, ref }) {
             ref?.current?.focus();
             return;
         }
-        onAddTodo(value);
+        onAddTodo(value, priority);
         setWorkingTodoTitle('');
+        setPriority('medium');
         ref?.current?.focus();
     };
 
     return (
         <form onSubmit={handleAddTodo} className='todo-add' noValidate>
-            <div className='flex-1'>
+            <div className='min-w-0 flex-1'>
                 <TextInputWithLabel
                     elementId='todoTitle'
                     labelText='New todo'
@@ -40,6 +43,7 @@ function TodoForm({ onAddTodo, ref }) {
                     autoComplete='off'
                 />
             </div>
+            <PriorityButton priority={priority} onChange={setPriority} settleMs={0} />
             <button type='submit' className='btn btn-primary'>
                 <PlusIcon />
                 <span className='sr-only sm:not-sr-only'>Add todo</span>

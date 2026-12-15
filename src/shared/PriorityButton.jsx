@@ -24,7 +24,7 @@ const LEVELS = {
 
 const SETTLE_MS = 500;
 
-export default function PriorityButton({ priority, subject, onChange, disabled = false, className = '' }) {
+export default function PriorityButton({ priority, subject, onChange, disabled = false, className = '', settleMs = SETTLE_MS }) {
     const saved = priority in LEVELS ? priority : 'medium';
     const [pending, setPending] = useState(null);
     const timer = useRef(null);
@@ -52,10 +52,15 @@ export default function PriorityButton({ priority, subject, onChange, disabled =
 
     function cycle() {
         const next = NEXT[pending ?? saved];
+        // Nothing to save yet (the add form): report the choice right away.
+        if (settleMs === 0) {
+            onChange(next);
+            return;
+        }
         latest.current.pending = next;
         setPending(next);
         clearTimeout(timer.current);
-        timer.current = setTimeout(commit, SETTLE_MS);
+        timer.current = setTimeout(commit, settleMs);
     }
 
     const { label, Icon, tone } = LEVELS[pending ?? saved];
