@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import { getSession, setSession, clearSession } from '@/utils/session';
+import { messageForStatus } from '@/utils/apiErrors';
 
 // Create the context
 const AuthContext = createContext();
@@ -30,7 +31,7 @@ export function AuthProvider({ children }) {
             };
 
             const res = await fetch('/api/users/logon', options);
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
 
             if (res.status === 200 && data.email && data.csrfToken) {
                 // Success: Update state
@@ -40,15 +41,19 @@ export function AuthProvider({ children }) {
                 return { success: true };
             } else {
                 // Failure: Return error
+                // Same wording whether the email or the password was wrong.
+                const wrongDetails = res.status === 400 || res.status === 401;
                 return {
                     success: false,
-                    error: `Authentication failed: ${data?.message}`,
+                    error: wrongDetails
+                        ? 'The email or password is incorrect.'
+                        : messageForStatus(res.status),
                 };
             }
         } catch {
             return {
                 success: false,
-                error: 'Network error during login',
+                error: "We couldn't reach the server. Check your connection and try again.",
             };
         }
     };

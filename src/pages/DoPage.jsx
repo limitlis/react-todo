@@ -6,6 +6,7 @@ import { todoReducer, initialTodoState, TODO_ACTIONS } from '@/reducers/todoRedu
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import PriorityButton from '@/shared/PriorityButton.jsx';
 import { priorityRank } from '@/utils/priority.js';
+import { apiError, friendlyMessage } from '@/utils/apiErrors.js';
 import { AlertIcon, CheckIcon } from '@/shared/Icons.jsx';
 
 // Highest priority first, then oldest first.
@@ -70,7 +71,7 @@ export default function DoPage() {
                 const response = await request(`/api/tasks?${params}`);
 
                 if (!response.ok && response.status !== 404) {
-                    throw new Error((await response.json()).message);
+                    throw apiError(response);
                 }
                 const tasks = response.ok ? (await response.json()).tasks : [];
                 if (isStale) return;
@@ -81,7 +82,7 @@ export default function DoPage() {
                 setLoadFailed(true);
                 dispatch({
                     type: TODO_ACTIONS.FETCH_ERROR,
-                    payload: { message: `Error fetching todos: ${error.message}`, isFilterError: false },
+                    payload: { message: `Couldn't load your todos. ${friendlyMessage(error)}`, isFilterError: false },
                 });
             }
         })();
@@ -107,7 +108,7 @@ export default function DoPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ isCompleted: true }),
             });
-            if (!response.ok) throw new Error((await response.json()).message);
+            if (!response.ok) throw apiError(response);
 
             dispatch({ type: TODO_ACTIONS.COMPLETE_TODO_SUCCESS });
             rainConfetti();
@@ -115,7 +116,7 @@ export default function DoPage() {
             setDoneId(null);
             dispatch({
                 type: TODO_ACTIONS.COMPLETE_TODO_ERROR,
-                payload: { originalTodo: completing, message: `Could not complete the todo: ${error.message}` },
+                payload: { originalTodo: completing, message: `Couldn't complete that todo. ${friendlyMessage(error)}` },
             });
         } finally {
             setIsSaving(false);
@@ -132,12 +133,12 @@ export default function DoPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ priority }),
             });
-            if (!response.ok) throw new Error((await response.json()).message);
+            if (!response.ok) throw apiError(response);
             dispatch({ type: TODO_ACTIONS.UPDATE_TODO_SUCCESS });
         } catch (error) {
             dispatch({
                 type: TODO_ACTIONS.UPDATE_TODO_ERROR,
-                payload: { originalTodo: changing, message: `Could not change priority: ${error.message}` },
+                payload: { originalTodo: changing, message: `Couldn't change the priority. ${friendlyMessage(error)}` },
             });
         }
     }

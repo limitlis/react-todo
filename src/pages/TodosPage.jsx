@@ -11,6 +11,8 @@ import { useSearchParams } from 'react-router';
 import StatusFilter from '@/shared/StatusFilter';
 import TodoStats from '@/shared/TodoStats.jsx';
 import { DEFAULT_STATUS } from '@/utils/todoStatus.js';
+import { apiError, friendlyMessage } from '@/utils/apiErrors.js';
+import { sanitizeText } from '@/utils/validation.js';
 import { AlertIcon, XIcon } from '@/shared/Icons.jsx';
 
 export default function TodosPage() {
@@ -31,6 +33,7 @@ export default function TodosPage() {
     } = state;
     
     const debouncedFilterTerm = useDebounce(filterTerm, 300); 
+    const searchTerm = sanitizeText(debouncedFilterTerm);
 
     const isPrioritySort = sortBy === 'priority';
     const serverSortBy = isPrioritySort ? 'createdAt' : sortBy;
@@ -57,8 +60,8 @@ export default function TodosPage() {
                     page: String(page),
                     limit: String(limit),
                 }
-                if (debouncedFilterTerm) {
-                   paramsObject.find = debouncedFilterTerm;
+                if (searchTerm) {
+                   paramsObject.find = searchTerm;
                 }
                 const params = new URLSearchParams(paramsObject);
                 const response = await fetch(`/api/tasks?${params}`, {
@@ -77,18 +80,17 @@ export default function TodosPage() {
                 } else {
                     if (response.status === 401) {
                         logout();
-                        throw new Error('unauthorized');
+                        throw apiError(response);
                     } else {
-                        const errorBody = await response.json();
-                        throw new Error(errorBody.message);
+                        throw apiError(response);
                     }
                 }
             } catch (error) {
-                if (debouncedFilterTerm || serverSortBy !== 'createdAt' || serverSortDirection !== 'desc') {
+                if (searchTerm || serverSortBy !== 'createdAt' || serverSortDirection !== 'desc') {
                     dispatch({
                         type: TODO_ACTIONS.FETCH_ERROR,
                         payload: {
-                            message: `Error filtering/sorting todos: ${error.message}`,
+                            message: `Couldn't filter or sort your todos. ${friendlyMessage(error)}`,
                             isFilterError: true,
                         },
                     });
@@ -96,7 +98,7 @@ export default function TodosPage() {
                     dispatch({
                         type: TODO_ACTIONS.FETCH_ERROR,
                         payload: {
-                            message: `Error fetching todos: ${error.message}`,
+                            message: `Couldn't load your todos. ${friendlyMessage(error)}`,
                             isFilterError: false,
                         },
                     });
@@ -106,7 +108,7 @@ export default function TodosPage() {
         return () => {
             _dataFetched = true;
         }
-    }, [token, serverSortBy, serverSortDirection, debouncedFilterTerm, page, limit, logout]);
+    }, [token, serverSortBy, serverSortDirection, searchTerm, page, limit, logout]);
     
     async function addTodo(todoTitle) {
         if (todoTitle?.length) {
@@ -135,8 +137,6 @@ export default function TodosPage() {
                         'X-CSRF-TOKEN': token,
                     },
                     credentials: 'include',
-                }).catch((error) => {
-                    throw new Error(error);
                 });
                 if (response.ok) {
                     const newTodo = await response.json();
@@ -149,15 +149,14 @@ export default function TodosPage() {
                     });
                 } else {
                     if (response.status === 401) logout();
-                    const errorBody = await response.json();
-                    throw new Error(errorBody.message);
+                    throw apiError(response);
                 }
             } catch (error) {
                 dispatch({
                     type: TODO_ACTIONS.ADD_TODO_ERROR,
                     payload: {
                         tmpID,
-                        message: error.message
+                        message: `Couldn't add that todo. ${friendlyMessage(error)}`
                     },
                 });
             }
@@ -187,8 +186,7 @@ export default function TodosPage() {
             });
             if (!response.ok) {
                 if (response.status === 401) logout();
-                const errorBody = await response.json();
-                throw new Error(errorBody.message);
+                throw apiError(response);
             }
             dispatch({
                 type: TODO_ACTIONS.COMPLETE_TODO_SUCCESS
@@ -198,7 +196,7 @@ export default function TodosPage() {
                 type: TODO_ACTIONS.COMPLETE_TODO_ERROR,
                 payload: {
                     originalTodo: tmpTodo,
-                    message: error.message,
+                    message: `Couldn't update that todo. ${friendlyMessage(error)}`,
                 },
             });
         }
@@ -219,14 +217,13 @@ export default function TodosPage() {
             });
             if (!response.ok) {
                 if (response.status === 401) logout();
-                const errorBody = await response.json();
-                throw new Error(errorBody.message);
+                throw apiError(response);
             }
             dispatch({ type: TODO_ACTIONS.UPDATE_TODO_SUCCESS });
         } catch (error) {
             dispatch({
                 type: TODO_ACTIONS.UPDATE_TODO_ERROR,
-                payload: { originalTodo: todo, message: `Could not change priority: ${error.message}` },
+                payload: { originalTodo: todo, message: `Couldn't change the priority. ${friendlyMessage(error)}` },
             });
         }
     }
@@ -252,8 +249,7 @@ export default function TodosPage() {
             
             if (!response.ok) {
                 if (response.status === 401) logout();
-                const errorBody = await response.json();
-                throw new Error(errorBody.message);
+                throw apiError(response);
             }
             dispatch({
                 type: TODO_ACTIONS.UPDATE_TODO_SUCCESS,
@@ -263,7 +259,7 @@ export default function TodosPage() {
                 type: TODO_ACTIONS.UPDATE_TODO_ERROR,
                 payload: {
                     originalTodo: editedTodoPreviousState,
-                    message: error.message,
+                    message: `Couldn't save your changes. ${friendlyMessage(error)}`,
                 },
             });
         }

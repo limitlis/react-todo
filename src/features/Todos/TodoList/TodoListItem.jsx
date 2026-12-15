@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import TextInputWithLabel from '@/shared/TextInputWithLabel';
-import { isValidTodoTitle } from '@/utils/todoValidation';
+import { TITLE_MAX_LENGTH, validateTodoTitle } from '@/utils/validation';
 import { useEditableTitle } from '@/hooks/useEditableTitle';
 import PriorityButton from '@/shared/PriorityButton.jsx';
 import { PencilIcon } from '@/shared/Icons.jsx';
@@ -14,18 +15,27 @@ function TodoListItem({ todo, onUpdateTodo, onCompleteTodo, onChangePriority }) 
         finishEdit
     } = useEditableTitle(todo.title);
 
+    const [editError, setEditError] = useState('');
+
     function handleUpdate(event) {
         if (!isEditing) return;
         event.preventDefault();
-        if (!isValidTodoTitle(workingTitle)) return;
-        const finalTitle = finishEdit();
-        onUpdateTodo({ ...todo, title: finalTitle });
+        const { value, error } = validateTodoTitle(workingTitle);
+        setEditError(error);
+        if (error) return;
+        finishEdit();
+        onUpdateTodo({ ...todo, title: value });
+    }
+
+    function handleCancel() {
+        setEditError('');
+        cancelEdit();
     }
 
     function handleEditKeyDown(event) {
         if (event.key === 'Escape') {
             event.preventDefault();
-            cancelEdit();
+            handleCancel();
         }
     }
 
@@ -37,23 +47,26 @@ function TodoListItem({ todo, onUpdateTodo, onCompleteTodo, onChangePriority }) 
             data-todo-id={todo.id}
         >
             {isEditing ? (
-                <form onSubmit={handleUpdate} className='todo-edit-form'>
-                    <TextInputWithLabel
-                        elementId={`todo-edit-${todo.id}`}
-                        labelText='Edit todo title'
-                        hideLabel
-                        value={workingTitle}
-                        onChange={(event) => updateTitle(event.target.value)}
-                        onKeyDown={handleEditKeyDown}
-                        autoFocus
-                    />
+                <form onSubmit={handleUpdate} className='todo-edit-form' noValidate>
+                    <div className='min-w-0 flex-1'>
+                        <TextInputWithLabel
+                            elementId={`todo-edit-${todo.id}`}
+                            labelText='Edit todo title'
+                            hideLabel
+                            value={workingTitle}
+                            onChange={(event) => {
+                                updateTitle(event.target.value);
+                                setEditError('');
+                            }}
+                            onKeyDown={handleEditKeyDown}
+                            error={editError}
+                            maxLength={TITLE_MAX_LENGTH}
+                            autoFocus
+                        />
+                    </div>
                     <div className='flex justify-end gap-2'>
-                        <button type='button' className='btn btn-ghost btn-sm' onClick={cancelEdit}>Cancel</button>
-                        <button
-                            type='submit'
-                            className='btn btn-primary btn-sm'
-                            disabled={!isValidTodoTitle(workingTitle)}
-                        >Save</button>
+                        <button type='button' className='btn btn-ghost btn-sm' onClick={handleCancel}>Cancel</button>
+                        <button type='submit' className='btn btn-primary btn-sm'>Save</button>
                     </div>
                 </form>
             ) : (

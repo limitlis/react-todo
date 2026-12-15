@@ -1,23 +1,28 @@
 import { useState } from 'react';
 import TextInputWithLabel from '@/shared/TextInputWithLabel';
-import { isValidTodoTitle } from '@/utils/todoValidation';
+import { TITLE_MAX_LENGTH, validateTodoTitle } from '@/utils/validation';
 import { PlusIcon } from '@/shared/Icons.jsx';
 
 function TodoForm({ onAddTodo, ref }) {
     const [workingTodoTitle, setWorkingTodoTitle] = useState('');
+    const [error, setError] = useState('');
 
     const handleAddTodo = (event) => {
         event.preventDefault();
 
-        if (isValidTodoTitle(workingTodoTitle)) {
-            onAddTodo(workingTodoTitle);
-            setWorkingTodoTitle('');
+        const { value, error: validationError } = validateTodoTitle(workingTodoTitle);
+        setError(validationError);
+        if (validationError) {
             ref?.current?.focus();
+            return;
         }
+        onAddTodo(value);
+        setWorkingTodoTitle('');
+        ref?.current?.focus();
     };
 
     return (
-        <form onSubmit={handleAddTodo} className='todo-add'>
+        <form onSubmit={handleAddTodo} className='todo-add' noValidate>
             <div className='flex-1'>
                 <TextInputWithLabel
                     elementId='todoTitle'
@@ -26,11 +31,16 @@ function TodoForm({ onAddTodo, ref }) {
                     placeholder='Add a new todo…'
                     ref={ref}
                     value={workingTodoTitle}
-                    onChange={(e) => setWorkingTodoTitle(e.target.value)}
+                    onChange={(e) => {
+                        setWorkingTodoTitle(e.target.value);
+                        setError('');
+                    }}
+                    error={error}
+                    maxLength={TITLE_MAX_LENGTH}
                     autoComplete='off'
                 />
             </div>
-            <button type='submit' className='btn btn-primary' disabled={!isValidTodoTitle(workingTodoTitle)}>
+            <button type='submit' className='btn btn-primary'>
                 <PlusIcon />
                 <span className='sr-only sm:not-sr-only'>Add todo</span>
             </button>

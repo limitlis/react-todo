@@ -1,4 +1,5 @@
 import { SearchIcon } from '@/shared/Icons.jsx';
+import { SEARCH_MAX_LENGTH } from '@/utils/validation.js';
 
 export default function FilterInput({ filterTerm, onFilterChange, ref }) {
     return (
@@ -13,6 +14,7 @@ export default function FilterInput({ filterTerm, onFilterChange, ref }) {
                 value={filterTerm}
                 onChange={(e) => onFilterChange(e.target.value)}
                 placeholder='Search todos…'
+                maxLength={SEARCH_MAX_LENGTH}
             />
         </div>
     )

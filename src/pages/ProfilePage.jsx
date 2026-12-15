@@ -2,6 +2,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useEffect, useReducer } from 'react';
 import { TODO_ACTIONS, todoReducer, initialTodoState } from '@/reducers/todoReducer';
 import TodoStats from '@/shared/TodoStats.jsx';
+import { apiError, friendlyMessage } from '@/utils/apiErrors.js';
 
 export default function ProfilePage() {
     const [state, dispatch] = useReducer(todoReducer, initialTodoState);
@@ -27,9 +28,8 @@ export default function ProfilePage() {
                 if (!response.ok) {
                     if (response.status === 401) {
                         logout();
-                        throw new Error('unauthorized');
                     }
-                    throw new Error((await response.json()).message);
+                    throw apiError(response);
                 }
                 const { tasks: todos } = await response.json();
                 if (!ignore) {
@@ -39,7 +39,7 @@ export default function ProfilePage() {
                 if (!ignore) {
                     dispatch({
                         type: TODO_ACTIONS.FETCH_ERROR,
-                        payload: { message: `Error fetching todos: ${err.message}`, isFilterError: false },
+                        payload: { message: `Couldn't load your todo stats. ${friendlyMessage(err)}`, isFilterError: false },
                     });
                 }
             }
