@@ -48,6 +48,9 @@ export default function AboutPage() {
                         <li>
                             <strong>oxlint</strong>: linting
                         </li>
+                        <li>
+                            <strong>Netlify</strong>: Hosting
+                        </li>
                     </ul>
                 </section>
             </main>
