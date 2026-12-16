@@ -2,6 +2,14 @@
 
 A task manager built with React over eleven weeks of [Code the Dream](https://codethedream.org)'s React course. Log on, capture what you need to do, set priorities, and use the **Do It** page to work through tasks one at a time with a motivational GIF.
 
+## Screenshots
+![App main page in dark mode](<screenshots/Screenshot 2026-12-15 at 10.17.47 PM.png>) 
+![App main page in light mode](<screenshots/Screenshot 2026-12-15 at 10.18.06 PM.png>) 
+![App main page in mobile responsive view](<screenshots/Screenshot 2026-12-15 at 10.18.36 PM.png>) 
+![Do it page in dark mode, mobile](<screenshots/Screenshot 2026-12-15 at 10.19.37 PM.png>) 
+![Do it page in light mode, mobile](<screenshots/Screenshot 2026-12-15 at 10.20.41 PM.png>)
+
+## Links
 - **Live site:** [ctd-todo.netlify.app](https://ctd-todo.netlify.app)
 - **Source:** [github.com/limitlis/react-todo](https://github.com/limitlis/react-todo)
 - **Author:** [limitlis.com](https://limitlis.com)
@@ -41,6 +49,12 @@ A task manager built with React over eleven weeks of [Code the Dream](https://co
 
 **Working within GIPHY's limits.** The free key allows 100 requests an hour, and the random endpoint has no option to exclude GIFs. The app requests a new GIF only when the task changes, and retries once if it gets one reserved for the "nothing to do" screen.
 
+## Design Decisions
+
+My design direction was based on ease of use. I was going for a responsive & clean layout for the main todo creation page complete with subtle animations. I initially added MuCSS (a micro CSS framework) in week 7 mainly to quickly and easily get a dark mode out of the box. But for the last week I dropped it in favor of Tailwind which I chose due to being familiar with it and having prior experience with it. This allowed me the flexibility to build out the interface I had invisioned, as well as have it be responsive and support dark mode. Whenever possible I opted to use Tailwind's `@apply` utility to have named classes to keep the component code cleaner.
+
+I also like how Tailwind's design system helps keep the interface consistent. Whether that's colors, border radiuses, spacing, etc. 
+
 ## My role and contributions
 
 This is a solo course project. I built the app week-by-week, responding to mentor and automated review feedback, from a first static list through server data, reducers, authentication and routing, to a restyle and deployment. 
@@ -59,7 +73,6 @@ Prior to the Code the Dream course I hadn't really touched React; primarily havi
 - A pause control for the looping GIF
 - Keyboard control
 - Offline support through a service worker with precaching
-- The official "Powered By GIPHY" logo, required for a production API key
 
 ## Running it locally
 
@@ -79,3 +92,7 @@ npm run dev
 ```
 
 The app runs at http://localhost:3001. Other scripts: `npm run lint`, `npm run build` and `npm run preview`.
+
+## License
+
+MIT licensed.

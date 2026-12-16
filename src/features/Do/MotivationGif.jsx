@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchGif } from '@/utils/giphy.js';
+import poweredByGiphy from '@/assets/PoweredBy_200_Horizontal_Light-Backgrounds_With_Logo.gif';
 
 export default function MotivationGif({ mode }) {
     const [gif, setGif] = useState(null);
@@ -41,8 +42,8 @@ export default function MotivationGif({ mode }) {
                     />
                 )}
             </div>
-            <figcaption className='mt-1 text-right text-xs text-slate-500 dark:text-slate-400'>
-                Powered By GIPHY
+            <figcaption className='mt-2 flex justify-end'>
+                <img src={poweredByGiphy} alt='Powered by GIPHY' width={150} height={32} />
             </figcaption>
         </figure>
     );

@@ -50,7 +50,10 @@ export default function AboutPage() {
                             <strong>oxlint</strong>: linting
                         </li>
                         <li>
-                            <strong>Netlify</strong>: Hosting
+                            <strong>Netlify</strong>: hosting
+                        </li>
+                        <li>
+                            <strong>Giphy</strong>: displaying random gifs
                         </li>
                     </ul>
                 </section>
