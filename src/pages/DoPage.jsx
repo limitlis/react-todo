@@ -149,6 +149,11 @@ export default function DoPage() {
         setGifRound((round) => round + 1);
     }
 
+    function showSkipped() {
+        setCurrentId(nextTodo.id);
+        setGifRound((round) => round + 1);
+    }
+
     function retry() {
         setLoadFailed(false);
         setLoadAttempt((attempt) => attempt + 1);
@@ -179,31 +184,29 @@ export default function DoPage() {
 
                     {todo && (
                         <>
-                            <div className='flex h-9 items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400'>
-                                {!isDone && <PriorityButton key={todo.id} priority={todo.priority} subject={todo.title} onChange={changePriority} />}
+                            <div className='flex h-8 w-full items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400'>
                                 <span>{index + 1} of {count}</span>
-                            </div>
-                            <h2 className={`text-xl break-words ${isDone ? 'line-through opacity-60' : ''}`}>{todo.title}</h2>
-                            <div className='flex flex-wrap justify-center gap-2'>
-                                {isDone ? (
-                                    <button key='next' type='button' className='btn btn-primary' onClick={showNext} disabled={isSaving}>
-                                        {isSaving && <span className='spinner' />}
-                                        Next
+                                {!isDone && count > 1 && (
+                                    <button type='button' className='btn btn-ghost btn-sm' onClick={showSkipped} disabled={isSaving}>
+                                        Skip
                                     </button>
-                                ) : (
-                                    <>
-                                        <button key='done' type='button' className='btn btn-primary' onClick={completeTodo} disabled={isSaving}>
-                                            <CheckIcon />
-                                            Done
-                                        </button>
-                                        {count > 1 && (
-                                            <button type='button' className='btn btn-ghost' onClick={() => setCurrentId(nextTodo.id)} disabled={isSaving}>
-                                                Skip
-                                            </button>
-                                        )}
-                                    </>
                                 )}
                             </div>
+                            <div className='flex w-full items-center justify-center gap-2 py-2'>
+                                <PriorityButton key={todo.id} priority={todo.priority} subject={todo.title} onChange={changePriority} disabled={isDone} />
+                                <h2 className={`min-w-0 text-left text-2xl break-words ${isDone ? 'line-through opacity-60' : ''}`}>{todo.title}</h2>
+                            </div>
+                            {isDone ? (
+                                <button key='next' type='button' className='btn btn-primary w-full py-2.5' onClick={showNext} disabled={isSaving}>
+                                    {isSaving && <span className='spinner' />}
+                                    Next
+                                </button>
+                            ) : (
+                                <button key='done' type='button' className='btn btn-primary w-full py-2.5' onClick={completeTodo} disabled={isSaving}>
+                                    <CheckIcon />
+                                    Done
+                                </button>
+                            )}
                         </>
                     )}
 
